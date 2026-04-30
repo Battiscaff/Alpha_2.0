@@ -1,16 +1,20 @@
-from classes.recognition import Recognizer
+from voice_assistent_core.recognition import Recognizer
 from dotenv import load_dotenv
-from classes.agents import AlphaAgent, Model
-from langchain_groq import ChatGroq
-from classes.tts import GttsModel
+from app.alpha_agent import AlphaAgent
+from app.config import Config
+from voice_assistent_core.tts import init_model
+
+config = Config()
 
 def main():
-    strong_model = Model("Алцвлт","vgbh",ChatGroq(model="openai/gpt-oss-120b"))
-    strong_agent = AlphaAgent("Alpha", "",strong_model)
+    agent = AlphaAgent(model=config["app"]["agent_model"],
+                       model_provider=config["app"]["agent_model_provider"],
+                       checkpointer_path=config["app"]["checkpointer_path"],
+                       debug_checkpointer=True)
 
     #recognizer = Recognizer("vosk-ru")
 
-    tts = GttsModel("","")
+    #tts = init_model(config["app"]["tts_model"])
 
     while True:
         print("Слушаю:")
@@ -20,7 +24,7 @@ def main():
 
         reco_result = input("FGVHB: ")
 
-        stream = strong_agent.ask_stream(reco_result)
+        stream = agent.ask_stream(reco_result, config["app"]["chat_id"])
         for chunk in stream:
             if "model" in chunk.keys():
                 for m in chunk["model"]["messages"]:
@@ -34,10 +38,13 @@ def main():
         
         agent_result = m.content
 
-        tts.run(agent_result)
+        #tts.run(agent_result)
 
     
 
 if __name__ == "__main__":
     load_dotenv()
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("Exit")
