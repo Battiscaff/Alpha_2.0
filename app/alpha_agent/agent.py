@@ -54,11 +54,26 @@ class AlphaAgent(Agent):
 
                 if "__interrupt__" in data.keys():
                     for i in data["__interrupt__"]:
-                        print(i.description)
+                        print(i.value["action_requests"][0]["description"])
                         action = input("A (approve) / r (reject): ")
                         if action == "A":
-                            s = self.ask_stream(Command(resume={"decisions": [{"type": "approve"}]}))
+                            s = self.ask_stream(
+                                Command(resume={"decisions": [{"type": "approve"}]}),
+                                chat_id
+                            )
                             for c in s:
                                 yield c
+                        elif action.lower() == "r":
+                            message = input("Введите текст исправления")
+                            s = self.ask_stream(
+                                Command(resume={"decisions": [{
+                                    "type": "reject",
+                                    "message" : message
+                                }]}),
+                                chat_id
+                            )
+                            for c in s:
+                                yield c
+
 
 
