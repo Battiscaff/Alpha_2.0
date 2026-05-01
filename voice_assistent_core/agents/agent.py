@@ -3,6 +3,7 @@ import sqlite3
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain_core.runnables import RunnableConfig
+from langgraph.types import Command
 
 from langchain.agents import create_agent
 from deepagents import create_deep_agent
@@ -31,12 +32,16 @@ class Agent:
             self._checkpointer = InMemorySaver()
         self._agent.checkpointer = self._checkpointer
 
-    def _ask_stream(self, text : str, chat_id : int):
+    def _ask_stream(self, input : str | Command, chat_id : int):
         """Создает запрос к LLM и запускает функции"""
+        if isinstance(input, str):
+            content = {"messages" : [{"role" : "user", "content" : input}]}
+        elif isinstance(input, Command):
+            content = input
         
         config: RunnableConfig = {"configurable": {"thread_id": str(chat_id)}}
         stream = self._agent.stream(
-            {"messages" : [{"role" : "user", "content" : text}]},
+            content,
             config,
             stream_mode="updates",
             version="v2",

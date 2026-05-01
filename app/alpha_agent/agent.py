@@ -1,14 +1,23 @@
 from voice_assistent_core.agents import Agent
 from langchain.chat_models import init_chat_model
+from langgraph.types import Command
 from .tools import TOOLS
 from .middlewares import *
+from ..config import Config
+
+config = Config()
 
 
 class AlphaAgent(Agent):
     """ИИ агент Альфа со всеми функциями"""
 
-    def __init__(self, model : str, model_provider : str, checkpointer_path : str, debug_checkpointer = False):
+    def __init__(self, model : str, model_provider : str,  checkpointer_path : str, weak_model : str | None = None, weak_provider : str | None = None, debug_checkpointer = False):
         self.model = init_chat_model(model, model_provider=model_provider)
+
+        if weak_model is None or weak_provider is None:
+            weak_model = model
+            weak_provider = model_provider
+        self.weak_model = init_chat_model(weak_model, model_provider=weak_provider)
         
         super().__init__(
             model=self.model,
@@ -18,21 +27,38 @@ class AlphaAgent(Agent):
             tools=TOOLS,
             middleware=[
                 SummarizationMiddleware(
-                    self.model,
+                    self.weak_model,
                     trigger=("messages", 20),
                     keep = ("messages", 10)
                 ),
                 dynamic_system_prompt,
-                LongTermMiddleware()
+                LongTermMiddleware(), 
+                AppsMiddleware(
+                    self.weak_model
+                ),
+                HumanInTheLoopMiddleware(
+                    config["alpha_agent"]["interrupt"][config["app"]["interrupt_mode"]]
+                )
             ]
         )
-        
 
-    def ask_stream(self, text : str, chat_id : int):
+    def ask_stream(self, content : str | Command, chat_id : int):
         """Создает запрос к LLM и запускает функции"""
         
-        stream = super()._ask_stream(text, chat_id)
+        stream = super()._ask_stream(content, chat_id)
 
         for chunk in stream:
             if "type" in chunk.keys() and chunk["type"] == "updates":
-                yield chunk["data"]
+                data = chunk["data"]
+                yield data
+
+                if "__interrupt__" in data.keys():
+                    for i in data["__interrupt__"]:
+                        print(i.description)
+                        action = input("A (approve) / r (reject): ")
+                        if action == "A":
+                            s = self.ask_stream(Command(resume={"decisions": [{"type": "approve"}]}))
+                            for c in s:
+                                yield c
+
+

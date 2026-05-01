@@ -103,7 +103,7 @@ def glob(pattern : str, root : str) -> str:
     
     return "\n".join(result)
     
-
+#TODO: Доделать!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 @tool
 def grep(pattern : str, base_path : str, include: str | None) -> str:
     """Ищет файлы или директории по заданному паттерну в файловой системе

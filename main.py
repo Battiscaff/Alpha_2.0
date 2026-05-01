@@ -10,6 +10,8 @@ def main():
     agent = AlphaAgent(model=config["app"]["agent_model"],
                        model_provider=config["app"]["agent_model_provider"],
                        checkpointer_path=config["app"]["checkpointer_path"],
+                       weak_model=config["app"]["agent_weak_model"],
+                       weak_provider=config["app"]["agent_weak_provider"],
                        debug_checkpointer=True)
 
     #recognizer = Recognizer("vosk-ru")
@@ -26,6 +28,7 @@ def main():
 
         stream = agent.ask_stream(reco_result, config["app"]["chat_id"])
         for chunk in stream:
+            print(repr(chunk))
             if "model" in chunk.keys():
                 for m in chunk["model"]["messages"]:
                     if m.content != "":
