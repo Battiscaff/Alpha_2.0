@@ -1,1 +1,1 @@
-from .models import init_model
+from .models import init_tts_model

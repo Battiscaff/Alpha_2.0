@@ -4,18 +4,14 @@ import sounddevice as sd
 from queue import Queue
 import json
 
-class Recognizer:
+class VoskModel:
     """
     Этот класс распознаёт речь с помощью vosk
-
-    Параметры конструктора:
-
-    model_path : str - путь до папки модели воск (от папки models)
     """
     def __init__(self, model_path : str):
         self.__q = Queue()
 
-        self.model = vosk.Model(path.join("app","recognition","models", model_path))
+        self.model = vosk.Model(model_path)
         self.rec = vosk.KaldiRecognizer(self.model, 16000)
 
     def __callback(self, indata, frames, time, status):
@@ -40,3 +36,9 @@ class Recognizer:
                     yield partial, result
                 else:
                     return
+
+__BUILTIN_MODELS = {
+    "vosk" : VoskModel
+}
+def init_reco_model(name : str, *args, **kwargs):
+    return __BUILTIN_MODELS[name](*args, **kwargs)

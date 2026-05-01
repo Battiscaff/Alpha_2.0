@@ -1,8 +1,8 @@
-from voice_assistent_core.recognition import Recognizer
+from voice_assistent_core.recognition import init_reco_model
 from dotenv import load_dotenv
 from app.alpha_agent import AlphaAgent
 from app.config import Config
-from voice_assistent_core.tts import init_model
+from voice_assistent_core.tts import init_tts_model
 
 config = Config()
 
@@ -14,12 +14,12 @@ def main():
                        weak_provider=config["app"]["agent_weak_provider"],
                        debug_checkpointer=True)
 
-    #recognizer = Recognizer("vosk-ru")
+    #recognizer = init_reco_model(config["app"]["reco_model"], model_path = config["reco"][config["app"]["reco_model"]]["model_path"])
 
-    #tts = init_model(config["app"]["tts_model"])
+    #tts = init_tts_model(config["app"]["tts_model"])
 
     while True:
-        print("Слушаю:")
+        #print("Слушаю:")
         #for reco_partial, reco_result in recognizer.listen():
         #    print(reco_partial, end="")
         #print("\n")
@@ -28,7 +28,6 @@ def main():
 
         stream = agent.ask_stream(reco_result, config["app"]["chat_id"])
         for chunk in stream:
-            print(repr(chunk))
             if "model" in chunk.keys():
                 for m in chunk["model"]["messages"]:
                     if m.content != "":

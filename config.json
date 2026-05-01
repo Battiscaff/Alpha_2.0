@@ -6,9 +6,11 @@
         "agent_weak_provider" : "groq",
         "checkpointer_path" : "chats.db",
         "tts_model" : "gtts",
+        "reco_model" : "vosk",
         "chat_id" : 1,
         "interrupt_mode" : "light" 
     },
+
     "alpha_agent" : {
         "prompt" : {
             "static_data" : "Данные о системе:\nОперационная система: Windows 11\nИмя пользователя: User\nДиски: C, D",
@@ -27,5 +29,9 @@
                 "readfile" : {"allowed_decisions": ["approve", "reject"]}
             }
         }
+    },
+
+    "reco" : {
+        "vosk" : {"model_path" : "app\\tts\\vosk-ru"}
     }
 }

@@ -1,1 +1,1 @@
-from .recognition import Recognizer
+from .models import init_reco_model

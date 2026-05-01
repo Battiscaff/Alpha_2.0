@@ -24,5 +24,5 @@ class GttsModel(Model):
 __BUILTIN_MODELS = {
     "gtts" : GttsModel
 }
-def init_model(model_name : str) -> Model:
+def init_tts_model(model_name : str) -> Model:
     return __BUILTIN_MODELS[model_name]()
