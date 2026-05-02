@@ -9,9 +9,25 @@ config = Config()
 
 
 class AlphaAgent(Agent):
-    """ИИ агент Альфа со всеми функциями"""
+    """ИИ агент Альфа со всеми функциями
+    Args:
+        model: Название модели провайдера (model_provider)
+        model_provider: Провайдер модели
+        checkpointer_path: Путь к памяти модели
+        weak_model (optional):  Название слабой модели (для Middleware)
+        weak_provider (optional): Провайдер слабой модели
+        debug_checkpointer (optional): Если True, память модели сохраняется в ОЗУ. Полезно для дебаггинга."""
 
     def __init__(self, model : str, model_provider : str,  checkpointer_path : str, weak_model : str | None = None, weak_provider : str | None = None, debug_checkpointer = False):
+        """
+        Args:
+            model: Название модели провайдера (model_provider)
+            model_provider: Провайдер модели
+            checkpointer_path: Путь к памяти модели
+            weak_model (optional):  Название слабой модели (для Middleware)
+            weak_provider (optional): Провайдер слабой модели
+            debug_checkpointer (optional): Если True, память модели сохраняется в ОЗУ. Полезно для дебаггинга."""
+            
         self.model = init_chat_model(model, model_provider=model_provider)
 
         if weak_model is None or weak_provider is None:
@@ -42,8 +58,11 @@ class AlphaAgent(Agent):
             ]
         )
 
-    def ask_stream(self, content : str | Command, chat_id : int):
-        """Создает запрос к LLM и запускает функции"""
+    def ask_stream(self, content : str | Command, chat_id : str):
+        """Создает запрос к LLM и запускает функции
+        Args:
+            content: Текст запроса или команда Langgraph (https://reference.langchain.com/python/langgraph/types/Command)
+            chat_id: Название чата с LLM"""
         
         stream = super()._ask_stream(content, chat_id)
 

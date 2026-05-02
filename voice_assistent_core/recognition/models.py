@@ -5,10 +5,13 @@ from queue import Queue
 import json
 
 class VoskModel:
-    """
-    Этот класс распознаёт речь с помощью vosk
-    """
+    """Распознаёт речь с помощью vosk
+    Args:
+        model_path: Путь к модели Vosk"""
     def __init__(self, model_path : str):
+        """
+        Args:
+            model_path: Путь к модели Vosk"""
         self.__q = Queue()
 
         self.model = vosk.Model(model_path)
@@ -24,7 +27,8 @@ class VoskModel:
     def listen(self):
         """
         Запускает стрим и преобразует аудио в текст.
-        Возвращает generator текста.
+        Returns:
+            Возвращает generator текста.
         """
         result = ""
         with self.__init_stream():
@@ -41,4 +45,8 @@ __BUILTIN_MODELS = {
     "vosk" : VoskModel
 }
 def init_reco_model(name : str, *args, **kwargs):
+    """Инициализирует модель по названию.
+
+    Список моделей:
+        'vosk' - VoskModel"""
     return __BUILTIN_MODELS[name](*args, **kwargs)

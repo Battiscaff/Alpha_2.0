@@ -7,7 +7,7 @@
         "checkpointer_path" : "chats.db",
         "tts_model" : "gtts",
         "reco_model" : "vosk",
-        "chat_id" : 1,
+        "chat_id" : "Main",
         "interrupt_mode" : "light" 
     },
 
