@@ -1,5 +1,6 @@
 from langchain.tools import tool
 import os
+import webbrowser
 from pathlib import Path
 
 @tool
@@ -119,3 +120,18 @@ def grep(pattern : str, base_path : str, include: str | None) -> str:
         cmd.extend(["--glob", include])
 
     cmd.extend(["--", pattern, base_path])
+
+@tool
+def openinbrowser(url : str) -> str:
+    """Открыть url в браузере пользователя. Используйте, когда информация нужна пользователю, а не вам.
+    Args:
+        url: Открываемый адрес"""
+    
+    try:
+        webbrowser.open(url)
+        return f"{url} открыт в браузере"
+    except:
+        return "Ошибка при открытии"
+    
+
+TOOLS = [writefile, readfile, editfile, ls, glob, openinbrowser]

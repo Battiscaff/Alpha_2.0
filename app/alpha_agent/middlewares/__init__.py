@@ -2,3 +2,4 @@ from langchain.agents.middleware import SummarizationMiddleware, HumanInTheLoopM
 from .dynamic_prompt import dynamic_system_prompt
 from .longterm_memory import LongTermMiddleware
 from .apps_middleware import AppsMiddleware
+from .websearch import WebsearchMiddleware

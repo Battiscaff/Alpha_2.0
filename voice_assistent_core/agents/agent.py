@@ -1,4 +1,5 @@
 import sqlite3
+from sqlite3 import Connection
 
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.checkpoint.memory import InMemorySaver
@@ -9,6 +10,16 @@ from langchain.agents import create_agent
 from deepagents import create_deep_agent
 from langchain.chat_models import BaseChatModel
 
+def get_checkpointer(path : str, debug : bool) -> tuple[Connection | None, SqliteSaver | InMemorySaver]:
+    
+    conn = None
+    if not debug:
+        conn = sqlite3.connect(path, check_same_thread=False)
+        checkpointer = SqliteSaver(conn)
+    else:
+        checkpointer = InMemorySaver()
+    
+    return conn, checkpointer
 
 class Agent:
     """ИИ агент со всеми функциями
@@ -37,12 +48,8 @@ class Agent:
             model=model,
             **kwargs
             )
-        if not debug_checkpointer:
-            self._conn = sqlite3.connect(checkpointer_path, check_same_thread=False)
-            self._checkpointer = SqliteSaver(self._conn)
-        else:
-            self._checkpointer = InMemorySaver()
-        self._agent.checkpointer = self._checkpointer
+        
+        self._conn, self._agent.checkpointer = get_checkpointer(checkpointer_path, debug_checkpointer)
 
     def _ask_stream(self, input : str | Command, chat_id : str):
         """Создает запрос к LLM и запускает функции

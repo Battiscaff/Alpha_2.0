@@ -1,5 +1,6 @@
 from gtts import gTTS
 from .player import play_mp3
+from .filter import filter
 import threading
 import io
 
@@ -23,7 +24,7 @@ class GttsModel(Model):
             lang (optional): Язык текста (По умолчанию ru)"""
         def w():
             b = io.BytesIO()
-            gTTS(text, lang = lang).write_to_fp(b)
+            gTTS(filter(text), lang = lang).write_to_fp(b)
             b.seek(0)
             play_mp3(b)
 

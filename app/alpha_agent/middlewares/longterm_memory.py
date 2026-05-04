@@ -55,6 +55,8 @@ class LongTermMiddleware(AgentMiddleware):
         self.delete_longterm = write_longterm
         self.tools = [write_longterm, edit_longterm, delete_longterm]
 
+        super().__init__()
+
 def get_longterm_memory():
     with open(LongTermMiddleware.MEMORY_PATH, "r", encoding="utf-8") as fp:
         data = json.load(fp)

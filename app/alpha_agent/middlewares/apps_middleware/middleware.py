@@ -38,7 +38,6 @@ class AppsMiddleware(AgentMiddleware):
             for c in res["messages"][-1].content_blocks:
                 if c["type"] == "text":
                     answer = c["text"]
-                    print(answer)
             
             if not answer: return f"Программа {name} не найдена!"
 
