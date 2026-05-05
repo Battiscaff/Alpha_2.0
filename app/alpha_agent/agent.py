@@ -53,7 +53,7 @@ class AlphaAgent(Agent):
                     self.weak_model
                 ),
                 HumanInTheLoopMiddleware(
-                    config["alpha_agent"]["interrupt"][config["app"]["interrupt_mode"]]
+                    config["alpha_agent"]["interrupt"][config["app"]["agent"]["interrupt_mode"]]
                 ),
                 WebsearchMiddleware(
                     self.weak_model

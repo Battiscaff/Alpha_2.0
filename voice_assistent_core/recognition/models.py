@@ -8,12 +8,12 @@ class VoskModel:
     """Распознаёт речь с помощью vosk
     Args:
         model_path: Путь к модели Vosk"""
-    def __init__(self, model_path : str):
+    def __init__(self, wakeword : str, model_path : str):
         """
         Args:
             model_path: Путь к модели Vosk"""
         self.__q = Queue()
-
+        self.wakeword = wakeword
         self.model = vosk.Model(model_path)
         self.rec = vosk.KaldiRecognizer(self.model, 16000)
 
@@ -30,23 +30,28 @@ class VoskModel:
         Returns:
             Возвращает generator текста.
         """
-        result = ""
+
+        result = None
         with self.__init_stream():
             while True:
                 data = self.__q.get()
                 if not self.rec.AcceptWaveform(data):
-                    partial = json.loads(self.rec.PartialResult())["partial"]
-                    result += partial
-                    yield partial, result
-                else:
-                    return
-
+                    print(json.loads(self.rec.PartialResult()))
+                    result = json.loads(self.rec.PartialResult())["partial"]
+                    if result == "": result = None
+                    yield result
+                elif result and self.wakeword.lower() in result:
+                    break
+                elif result:
+                    result = None
+                    self.rec.Reset()
+                    yield "Новая фраза"
 __BUILTIN_MODELS = {
     "vosk" : VoskModel
 }
-def init_reco_model(name : str, *args, **kwargs):
+def init_reco_model(name : str, kwargs : dict[str:any]):
     """Инициализирует модель по названию.
 
     Список моделей:
         'vosk' - VoskModel"""
-    return __BUILTIN_MODELS[name](*args, **kwargs)
+    return __BUILTIN_MODELS[name](**kwargs)

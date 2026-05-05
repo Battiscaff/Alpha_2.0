@@ -1,14 +1,28 @@
 {
     "app" : {
-        "agent_model" : "openai/gpt-oss-120b",
-        "agent_model_provider" : "groq",
-        "agent_weak_model" : "openai/gpt-oss-20b",
-        "agent_weak_provider" : "groq",
-        "checkpointer_path" : "chats.db",
-        "tts_model" : "gtts",
-        "reco_model" : "vosk",
-        "chat_id" : "Main",
-        "interrupt_mode" : "light" 
+        "agent" : {
+            "model" : "openai/gpt-oss-120b",
+            "model_provider" : "groq",
+            "weak_model" : "openai/gpt-oss-20b",
+            "weak_provider" : "groq",
+            "checkpointer_path" : "chats.db",
+            "chat_id" : "Main",
+            "interrupt_mode" : "light" 
+        },
+
+        "tts" : {
+            "model" : "gtts",
+            "args" : {
+            }
+        },
+
+        "reco" : {
+            "model" : "vosk",
+            "args" : {
+                "model_path" : "app\\tts\\vosk-ru",
+                "wakeword" : "Альфа"
+            }
+        }
     },
 
     "alpha_agent" : {
@@ -29,9 +43,5 @@
                 "readfile" : {"allowed_decisions": ["approve", "reject"]}
             }
         }
-    },
-
-    "reco" : {
-        "vosk" : {"model_path" : "app\\tts\\vosk-ru"}
     }
 }

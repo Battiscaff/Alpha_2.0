@@ -7,26 +7,26 @@ from voice_assistent_core.tts import init_tts_model
 config = Config()
 
 def main():
-    agent = AlphaAgent(model=config["app"]["agent_model"],
-                       model_provider=config["app"]["agent_model_provider"],
-                       checkpointer_path=config["app"]["checkpointer_path"],
-                       weak_model=config["app"]["agent_weak_model"],
-                       weak_provider=config["app"]["agent_weak_provider"],
+    agent = AlphaAgent(model=config["app"]["agent"]["model"],
+                       model_provider=config["app"]["agent"]["model_provider"],
+                       checkpointer_path=config["app"]["agent"]["checkpointer_path"],
+                       weak_model=config["app"]["agent"]["weak_model"],
+                       weak_provider=config["app"]["agent"]["weak_provider"],
                        debug_checkpointer=True)
 
-    #recognizer = init_reco_model(config["app"]["reco_model"], model_path = config["reco"][config["app"]["reco_model"]]["model_path"])
+    recognizer = init_reco_model(config["app"]["reco"]["model"], config["app"]["reco"]["args"])
 
-    #tts = init_tts_model(config["app"]["tts_model"])
+    tts = init_tts_model(config["app"]["tts"]["model"], config["app"]["tts"]["args"])
 
     while True:
-        #print("Слушаю:")
-        #for reco_partial, reco_result in recognizer.listen():
-        #    print(reco_partial, end="")
-        #print("\n")
+        print("Слушаю:")
+        reco_result = None
+        for reco_result in recognizer.listen():
+            #if reco_result:
+            #    print(reco_result, flush=True)
+            pass
 
-        reco_result = input("FGVHB: ")
-
-        stream = agent.ask_stream(reco_result, config["app"]["chat_id"])
+        stream = agent.ask_stream(reco_result, config["app"]["agent"]["chat_id"])
         for chunk in stream:
             if "model" in chunk.keys():
                 for m in chunk["model"]["messages"]:
